@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 97.76 91.93" role="img" aria-labelledby="title desc">
+  <title id="title">GenLayer Strong Mark Prism spinner</title>
+  <desc id="desc">The intact GenLayer Strong Mark gently tilts around its vertical axis with subtle prism depth and a restrained highlight sweep.</desc>
+  <style>
+    :root { --front: #070707; --mid: #606060; --back: #303030; }
+    svg[data-theme="dark"] { --front: #ffffff; --mid: #3030ff; --back: #110fff; }
+    .prism { transform-box: fill-box; transform-origin: center; animation: prism-turn 3200ms cubic-bezier(.45,0,.2,1) infinite; }
+    .depth-back { fill: var(--back); opacity: .9; transform: translate(6.3%, 2.5%) scale(.998); filter: drop-shadow(3px 5px 5px rgb(7 7 7 / 24%)); }
+    .depth-mid { fill: var(--mid); opacity: .9; transform: translate(3.2%, 1.2%); }
+    .front { fill: var(--front); }
+    .surface-shade { fill: url(#surface-shade); opacity: .34; mix-blend-mode: multiply; }
+    .sweep { fill: url(#sweep-light); opacity: 0; transform: translateX(-122px) skewX(-15deg); animation: prism-sweep 3200ms cubic-bezier(.45,0,.2,1) infinite; }
+    svg[data-theme="dark"] .depth-back { opacity: .62; filter: drop-shadow(2px 4px 5px rgb(0 0 0 / 42%)); }
+    svg[data-theme="dark"] .depth-mid { opacity: .38; }
+    svg[data-theme="dark"] .surface-shade { opacity: .18; mix-blend-mode: normal; }
+    svg[data-theme="dark"][data-size="16"] .depth-back,
+    svg[data-theme="dark"][data-size="16"] .depth-mid,
+    svg[data-theme="dark"][data-size="16"] .surface-shade,
+    svg[data-theme="dark"][data-size="16"] .sweep { display: none; }
+    svg[data-theme="dark"][data-size="16"] .prism { animation: prism-turn-small 3200ms cubic-bezier(.45,0,.2,1) infinite; }
+    svg[data-paused="true"] .prism,
+    svg[data-paused="true"] .sweep { animation-play-state: paused; }
+    @keyframes prism-turn {
+      0%, 8%, 92%, 100% { transform: rotateX(0deg) rotateY(0deg) scale(1); }
+      27% { transform: rotateX(-1.8deg) rotateY(18deg) scale(.975); }
+      46%, 54% { transform: rotateX(0deg) rotateY(0deg) scale(1.015); }
+      73% { transform: rotateX(1.5deg) rotateY(-16deg) scale(.98); }
+    }
+    @keyframes prism-sweep {
+      0%, 13% { transform: translateX(-122px) skewX(-15deg); opacity: 0; }
+      23% { opacity: .1; }
+      48% { transform: translateX(118px) skewX(-15deg); opacity: .72; }
+      58%, 100% { transform: translateX(118px) skewX(-15deg); opacity: 0; }
+    }
+    svg[data-size="16"] .depth-back,
+    svg[data-size="16"] .depth-mid,
+    svg[data-size="16"] .surface-shade,
+    svg[data-size="16"] .sweep { display: none; }
+    svg[data-size="16"] .prism { animation: prism-turn-small 3200ms cubic-bezier(.45,0,.2,1) infinite; }
+    @keyframes prism-turn-small {
+      0%, 8%, 46%, 54%, 92%, 100% { transform: rotateY(0deg) scale(1); }
+      27% { transform: rotateY(8deg) scale(.985); }
+      73% { transform: rotateY(-7deg) scale(.985); }
+    }
+    @media (max-width: 16px) {
+      .depth-back, .depth-mid, .surface-shade, .sweep { display: none; }
+      .prism { animation-name: prism-turn-small; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .depth-back, .depth-mid, .surface-shade, .sweep { display: none; }
+      .prism, .sweep { animation: none; }
+    }
+  </style>
+  <defs>
+    <g id="strong-mark">
+      <polygon points="44.26 32.35 27.72 67.12 43.29 74.9 0 91.93 44.26 0 44.26 32.35"/>
+      <polygon points="53.5 32.35 70.04 67.12 54.47 74.9 97.76 91.93 53.5 0 53.5 32.35"/>
+      <polygon points="48.64 43.78 58.33 62.94 48.64 67.69 39.47 62.92"/>
+    </g>
+    <linearGradient id="surface-shade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".72"/>
+      <stop offset=".42" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#110fff" stop-opacity=".62"/>
+    </linearGradient>
+    <linearGradient id="sweep-light" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="mark-clip"><use href="#strong-mark"/></clipPath>
+  </defs>
+  <g class="prism">
+    <use class="depth-back" href="#strong-mark"/>
+    <use class="depth-mid" href="#strong-mark"/>
+    <use class="front" href="#strong-mark"/>
+    <use class="surface-shade" href="#strong-mark"/>
+    <g clip-path="url(#mark-clip)"><rect class="sweep" x="-38" y="-16" width="22" height="130"/></g>
+  </g>
+</svg>

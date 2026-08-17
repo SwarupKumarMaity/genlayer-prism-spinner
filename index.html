@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GenLayer Prism - Production Spinner</title>
+  <style>
+    :root { color-scheme: light dark; font-family: "Segoe UI", Tahoma, sans-serif; font-synthesis: none; }
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; background: #cacaca; color: #070707; }
+    button { font: inherit; }
+    .header { display: flex; min-height: 136px; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 28px clamp(20px, 4vw, 64px) 24px; border-bottom: 1px solid #8e8e8e; background: #f5f5f5; }
+    h1 { margin: 0; font-size: clamp(34px, 5vw, 56px); font-weight: 500; line-height: .96; letter-spacing: 0; }
+    .meta { margin: 10px 0 0; color: #606060; font-size: 12px; line-height: 1.4; }
+    .controls { display: flex; align-items: center; gap: 12px; }
+    .status, .theme-label, .size-label { margin: 0; font-size: 11px; line-height: 1; letter-spacing: 0; text-transform: uppercase; }
+    .status { min-width: 76px; color: #606060; text-align: right; }
+    .control { display: grid; width: 40px; height: 40px; padding: 0; place-items: center; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: #070707; cursor: pointer; }
+    .control:hover { background: #070707; color: #fff; }
+    .control:focus-visible { outline: 2px solid #110fff; outline-offset: 3px; }
+    .control svg { width: 16px; height: 16px; fill: currentColor; }
+    .comparison { display: grid; min-height: calc(100vh - 136px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .theme { display: grid; min-height: 460px; padding: 30px clamp(20px, 4vw, 64px) 46px; grid-template-rows: auto 1fr; }
+    .theme-light { background: #fff; color: #070707; }
+    .theme-dark { background: #070707; color: #fff; }
+    .theme-label, .size-label { color: #8e8e8e; }
+    .sizes { display: grid; align-items: center; grid-template-columns: repeat(4, minmax(68px, 1fr)); }
+    .sample { display: grid; min-width: 0; min-height: 108px; align-content: center; justify-items: center; gap: 24px; }
+    .spinner { display: grid; width: var(--size); height: var(--size); place-items: center; }
+    .spinner svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .error { margin: 40px; color: #c21b1b; font-size: 12px; }
+    @media (max-width: 780px) {
+      .header { min-height: 124px; align-items: center; }
+      .meta, .status { display: none; }
+      .comparison { min-height: 0; grid-template-columns: 1fr; }
+      .theme { min-height: 340px; }
+    }
+    @media (max-width: 500px) {
+      .sizes { grid-template-columns: repeat(2, minmax(90px, 1fr)); row-gap: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>GenLayer Prism</h1>
+      <p class="meta">Production asset / SVG + CSS / 3.2 second loop</p>
+    </div>
+    <div class="controls">
+      <span class="status" id="status">Looping / 3.2s</span>
+      <button class="control" id="toggle" type="button" aria-label="Pause animation" title="Pause animation">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="comparison" id="comparison">
+    <section class="theme theme-light" aria-labelledby="light-title">
+      <p class="theme-label" id="light-title">Light / Carbon</p>
+      <div class="sizes" data-theme="light"></div>
+    </section>
+    <section class="theme theme-dark" aria-labelledby="dark-title">
+      <p class="theme-label" id="dark-title">Dark / Photon + Cobalt depth</p>
+      <div class="sizes" data-theme="dark"></div>
+    </section>
+  </main>
+  <script>
+    const sizes = [16, 24, 32, 48];
+    const pauseIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>';
+    const playIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
+    const toggle = document.querySelector('#toggle');
+    const status = document.querySelector('#status');
+    let paused = false;
+
+    function scopeSvgIds(svg, instanceId) {
+      const idMap = new Map();
+      svg.querySelectorAll('[id]').forEach(node => {
+        const oldId = node.id;
+        const newId = `${oldId}-${instanceId}`;
+        idMap.set(oldId, newId);
+        node.id = newId;
+      });
+      [svg, ...svg.querySelectorAll('*')].forEach(node => {
+        ['href', 'fill', 'clip-path', 'aria-labelledby'].forEach(attribute => {
+          const value = node.getAttribute(attribute);
+          if (!value) return;
+          let nextValue = value;
+          idMap.forEach((newId, oldId) => {
+            nextValue = nextValue.replaceAll(`#${oldId}`, `#${newId}`);
+            if (attribute === 'aria-labelledby') nextValue = nextValue.replaceAll(oldId, newId);
+          });
+          node.setAttribute(attribute, nextValue);
+        });
+      });
+      const style = svg.querySelector('style');
+      if (style) idMap.forEach((newId, oldId) => {
+        style.textContent = style.textContent.replaceAll(`#${oldId}`, `#${newId}`);
+      });
+    }
+
+    function setPaused(nextPaused) {
+      paused = nextPaused;
+      document.querySelectorAll('.spinner svg').forEach(svg => svg.dataset.paused = String(paused));
+      toggle.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+      toggle.title = paused ? 'Play animation' : 'Pause animation';
+      toggle.innerHTML = paused ? playIcon : pauseIcon;
+      status.textContent = paused ? 'Paused' : 'Looping / 3.2s';
+    }
+
+    async function renderShowcase() {
+      const response = await fetch('assets/genlayer-prism.svg');
+      if (!response.ok) throw new Error(`Asset request failed: ${response.status}`);
+      const source = await response.text();
+      const parser = new DOMParser();
+      let instanceId = 0;
+      document.querySelectorAll('.sizes').forEach(group => {
+        sizes.forEach(size => {
+          const sample = document.createElement('div');
+          sample.className = 'sample';
+          sample.innerHTML = `<div class="spinner" style="--size:${size}px"></div><span class="size-label">${size} px</span>`;
+          const svg = parser.parseFromString(source, 'image/svg+xml').documentElement;
+          scopeSvgIds(svg, instanceId++);
+          svg.dataset.theme = group.dataset.theme;
+          svg.dataset.size = String(size);
+          svg.dataset.paused = String(paused);
+          svg.setAttribute('aria-label', `GenLayer Prism spinner at ${size} pixels on ${group.dataset.theme} theme`);
+          sample.querySelector('.spinner').append(document.importNode(svg, true));
+          group.append(sample);
+        });
+      });
+    }
+
+    toggle.addEventListener('click', () => setPaused(!paused));
+    document.addEventListener('visibilitychange', () => {
+      document.querySelectorAll('.spinner svg').forEach(svg => svg.dataset.paused = String(document.hidden || paused));
+    });
+    renderShowcase().catch(error => {
+      document.querySelector('#comparison').innerHTML = `<p class="error">${error.message}. Run this page through a local server.</p>`;
+    });
+  </script>
+</body>
+</html>
